@@ -7,7 +7,7 @@ import { FORMATIONS, FORMATION_LIST } from "../data/formations";
 // ✅ Use Next.js API route as proxy to avoid CORS issues
 const APPS_SCRIPT_URL = "/api/vote";
 
-function PlayerCard({ player, isSelected, onClick, disabled }) {
+function PlayerCard({ player, isSelected, onClick, disabled, isMobile = false }) {
   return (
     <button
       type="button"
@@ -16,11 +16,11 @@ function PlayerCard({ player, isSelected, onClick, disabled }) {
       style={{
         background: "transparent",
         border: isSelected
-          ? "3px solid #fbbf24"
+          ? (isMobile ? "4px solid #fbbf24" : "3px solid #fbbf24")
           : disabled
           ? "2px solid rgba(255,255,255,0.1)"
           : "2px solid rgba(59, 130, 246, 0.4)",
-        borderRadius: 14,
+        borderRadius: isMobile ? 16 : 14,
         overflow: "hidden",
         boxShadow: isSelected
           ? "0 12px 32px rgba(251, 191, 36, 0.5), 0 0 30px rgba(59, 130, 246, 0.3)"
@@ -30,9 +30,12 @@ function PlayerCard({ player, isSelected, onClick, disabled }) {
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         padding: 0,
         position: "relative",
-        transform: isSelected ? "scale(1.08)" : "scale(1)",
+        transform: isSelected ? (isMobile ? "scale(1.05)" : "scale(1.08)") : "scale(1)",
         width: "100%",
         aspectRatio: "3/4",
+        minHeight: isMobile ? "140px" : "auto",
+        touchAction: "manipulation", // Better touch handling
+        WebkitTapHighlightColor: "transparent", // Remove tap highlight on mobile
         animation: isSelected 
           ? "bounce 0.6s ease-in-out, glow 2s ease-in-out infinite" 
           : "none",
@@ -84,12 +87,13 @@ function PlayerCard({ player, isSelected, onClick, disabled }) {
             right: 0,
             background: "linear-gradient(to top, rgba(10, 22, 40, 0.95), rgba(10, 22, 40, 0.7), transparent)",
             color: "white",
-            fontSize: 13,
-            padding: "10px 6px 6px",
+            fontSize: isMobile ? 14 : 13,
+            padding: isMobile ? "12px 8px 8px" : "10px 6px 6px",
             textAlign: "center",
             fontWeight: 800,
             textShadow: "0 2px 8px rgba(0, 0, 0, 0.8)",
-            borderTop: isSelected ? "2px solid rgba(251, 191, 36, 0.5)" : "none",
+            borderTop: isSelected ? (isMobile ? "3px solid rgba(251, 191, 36, 0.5)" : "2px solid rgba(251, 191, 36, 0.5)") : "none",
+            lineHeight: 1.2,
           }}
         >
           {player.name}
@@ -100,16 +104,19 @@ function PlayerCard({ player, isSelected, onClick, disabled }) {
           className="animate-pulse"
           style={{
             position: "absolute",
-            top: 8,
-            right: 8,
-            width: 36,
-            height: 36,
+            top: isMobile ? 10 : 8,
+            right: isMobile ? 10 : 8,
+            width: isMobile ? 40 : 36,
+            height: isMobile ? 40 : 36,
             borderRadius: "50%",
             background: "linear-gradient(135deg, #fbbf24, #f59e0b)",
             color: "#0a1628",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            fontSize: isMobile ? 20 : 18,
+            fontWeight: 900,
+            boxShadow: "0 4px 12px rgba(251, 191, 36, 0.6)",
             animation: "pulse 2s ease-in-out infinite",
             fontWeight: 900,
             fontSize: 22,
@@ -172,12 +179,22 @@ export default function Page() {
 
   useEffect(() => {
     const checkMobile = () => {
+      // Consider mobile for screens smaller than 768px
       setIsMobile(window.innerWidth < 768);
     };
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // Mobile-optimized grid columns
+  const getGridColumns = (baseMin, baseMax) => {
+    if (isMobile) {
+      // On mobile: 2-3 columns for better visibility
+      return "repeat(auto-fill, minmax(clamp(120px, 35vw, 160px), 1fr))";
+    }
+    return `repeat(auto-fill, minmax(clamp(${baseMin}, 25vw, ${baseMax}), 1fr))`;
+  };
 
   const playerById = useMemo(() => {
     const m = new Map();
@@ -417,7 +434,15 @@ export default function Page() {
         }}
       />
 
-      <div style={{ maxWidth: 1400, margin: "0 auto", padding: "0 clamp(12px, 4vw, 20px)", position: "relative", zIndex: 1 }}>
+      <div style={{ 
+        maxWidth: 1400, 
+        margin: "0 auto", 
+        padding: isMobile ? "0 clamp(8px, 3vw, 16px)" : "0 clamp(12px, 4vw, 20px)", 
+        position: "relative", 
+        zIndex: 1,
+        width: "100%",
+        boxSizing: "border-box",
+      }}>
         {/* הודעה אם כבר הצביע */}
         {hasVoted && (
           <div
@@ -521,32 +546,44 @@ export default function Page() {
           className="animate-border-glow animate-scale-pulse"
           style={{
             display: "flex",
-            gap: "clamp(12px, 3vw, 16px)",
-            alignItems: "center",
+            flexDirection: isMobile ? "column" : "row",
+            gap: isMobile ? "clamp(12px, 3vw, 16px)" : "clamp(12px, 3vw, 16px)",
+            alignItems: isMobile ? "stretch" : "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
-            marginBottom: "clamp(16px, 4vw, 24px)",
-            padding: "clamp(16px, 4vw, 20px)",
+            marginBottom: isMobile ? "clamp(20px, 5vw, 24px)" : "clamp(16px, 4vw, 24px)",
+            padding: isMobile ? "clamp(16px, 4vw, 20px)" : "clamp(16px, 4vw, 20px)",
             background: "rgba(15, 23, 42, 0.6)",
-            borderRadius: "clamp(12px, 3vw, 16px)",
+            borderRadius: isMobile ? "clamp(16px, 4vw, 20px)" : "clamp(12px, 3vw, 16px)",
             border: "1px solid rgba(59, 130, 246, 0.3)",
             backdropFilter: "blur(10px)",
             animation: "slideInFromRight 0.6s ease-out, borderGlow 3s ease-in-out infinite, scalePulse 4s ease-in-out infinite",
           }}
         >
-          <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+          <div style={{ 
+            flex: isMobile ? "1 1 100%" : "1 1 200px", 
+            minWidth: 0,
+            width: isMobile ? "100%" : "auto",
+          }}>
             <div
               style={{
-                fontSize: "clamp(18px, 5vw, 24px)",
+                fontSize: isMobile ? "clamp(20px, 6vw, 26px)" : "clamp(18px, 5vw, 24px)",
                 fontWeight: 800,
                 letterSpacing: 0.5,
-                marginBottom: "clamp(4px, 1vw, 8px)",
+                marginBottom: isMobile ? "clamp(8px, 2vw, 10px)" : "clamp(4px, 1vw, 8px)",
                 color: "#fbbf24",
+                textAlign: isMobile ? "center" : "right",
               }}
             >
               {selectedFormation ? `מערך: ${selectedFormation}` : "בחר מערך"}
             </div>
-            <div style={{ opacity: 0.85, fontSize: "clamp(12px, 3vw, 15px)", color: "rgba(255, 255, 255, 0.8)" }}>
+            <div style={{ 
+              opacity: 0.85, 
+              fontSize: isMobile ? "clamp(13px, 3.5vw, 16px)" : "clamp(12px, 3vw, 15px)", 
+              color: "rgba(255, 255, 255, 0.8)",
+              textAlign: isMobile ? "center" : "right",
+              lineHeight: 1.5,
+            }}>
               {selectedFormation
                 ? FORMATIONS[selectedFormation].description
                 : "בחר מערך תחילה כדי להתחיל"}
@@ -618,8 +655,11 @@ export default function Page() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(clamp(150px, 40vw, 220px), 1fr))",
-                gap: "clamp(12px, 3vw, 20px)",
+                gridTemplateColumns: isMobile 
+                  ? "repeat(2, 1fr)" 
+                  : "repeat(auto-fill, minmax(clamp(150px, 40vw, 220px), 1fr))",
+                gap: isMobile ? "clamp(12px, 3vw, 16px)" : "clamp(12px, 3vw, 20px)",
+                padding: isMobile ? "0 clamp(8px, 2vw, 12px)" : "0",
               }}
             >
               {FORMATION_LIST.map((formation, index) => (
@@ -629,8 +669,8 @@ export default function Page() {
                   disabled={hasVoted}
                   className="animate-float animate-scale-pulse"
                   style={{
-                    padding: "clamp(16px, 4vw, 24px)",
-                    borderRadius: "clamp(14px, 3vw, 18px)",
+                    padding: isMobile ? "clamp(20px, 5vw, 28px) clamp(12px, 3vw, 16px)" : "clamp(16px, 4vw, 24px)",
+                    borderRadius: isMobile ? "clamp(16px, 4vw, 20px)" : "clamp(14px, 3vw, 18px)",
                     border: "2px solid rgba(59, 130, 246, 0.4)",
                     background: hasVoted ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(15, 23, 42, 0.8))",
                     color: hasVoted ? "rgba(255,255,255,0.4)" : "white",
@@ -639,6 +679,13 @@ export default function Page() {
                     transition: "all 0.3s ease",
                     textAlign: "center",
                     boxShadow: "0 8px 24px rgba(0, 0, 0, 0.3)",
+                    minHeight: isMobile ? "120px" : "auto",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    touchAction: "manipulation",
+                    WebkitTapHighlightColor: "transparent",
                     animation: `scaleIn 0.5s ease-out ${index * 0.1}s both, float 8s ease-in-out infinite ${index * 0.2}s, scalePulse 4s ease-in-out infinite ${index * 0.3}s`,
                   }}
                   onMouseEnter={(e) => {
@@ -657,9 +704,9 @@ export default function Page() {
                   <div
                     className="animate-gradient"
                     style={{
-                      fontSize: "clamp(20px, 5vw, 32px)",
+                      fontSize: isMobile ? "clamp(24px, 7vw, 36px)" : "clamp(20px, 5vw, 32px)",
                       fontWeight: 900,
-                      marginBottom: "clamp(8px, 2vw, 12px)",
+                      marginBottom: isMobile ? "clamp(10px, 2.5vw, 14px)" : "clamp(8px, 2vw, 12px)",
                       background: "linear-gradient(135deg, #3b82f6, #fbbf24, #3b82f6)",
                       backgroundSize: "200% 200%",
                       WebkitBackgroundClip: "text",
@@ -670,7 +717,14 @@ export default function Page() {
                   >
                     {formation}
                   </div>
-                  <div style={{ fontSize: "clamp(12px, 3vw, 14px)", opacity: 0.9, lineHeight: 1.6 }}>{FORMATIONS[formation].description}</div>
+                  <div style={{ 
+                    fontSize: isMobile ? "clamp(13px, 3.5vw, 15px)" : "clamp(12px, 3vw, 14px)", 
+                    opacity: 0.9, 
+                    lineHeight: isMobile ? 1.5 : 1.6,
+                    padding: isMobile ? "0 4px" : "0",
+                  }}>
+                    {FORMATIONS[formation].description}
+                  </div>
                 </button>
               ))}
             </div>
@@ -683,13 +737,13 @@ export default function Page() {
             className="animate-scale-pulse"
             style={{
               display: "flex",
-              gap: "clamp(8px, 2vw, 12px)",
-              marginBottom: "clamp(16px, 4vw, 24px)",
+              gap: isMobile ? "clamp(8px, 2vw, 10px)" : "clamp(8px, 2vw, 12px)",
+              marginBottom: isMobile ? "clamp(20px, 5vw, 24px)" : "clamp(16px, 4vw, 24px)",
               flexWrap: "wrap",
               alignItems: "center",
-              padding: "clamp(12px, 3vw, 20px)",
+              padding: isMobile ? "clamp(12px, 3vw, 16px)" : "clamp(12px, 3vw, 20px)",
               background: "rgba(15, 23, 42, 0.6)",
-              borderRadius: "clamp(12px, 3vw, 16px)",
+              borderRadius: isMobile ? "clamp(14px, 3vw, 18px)" : "clamp(12px, 3vw, 16px)",
               border: "1px solid rgba(59, 130, 246, 0.3)",
               backdropFilter: "blur(10px)",
               animation: "slideInFromLeft 0.6s ease-out, scalePulse 4s ease-in-out infinite",
@@ -823,16 +877,18 @@ export default function Page() {
         {validationMessage && (
           <div
             style={{
-              marginBottom: 20,
-              padding: 20,
-              borderRadius: 16,
+              marginBottom: isMobile ? "clamp(16px, 4vw, 20px)" : 20,
+              padding: isMobile ? "clamp(16px, 4vw, 20px)" : 20,
+              borderRadius: isMobile ? "clamp(14px, 3vw, 18px)" : 16,
               border: "2px solid rgba(239, 68, 68, 0.5)",
               background: "linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.1))",
               color: "#fca5a5",
-              fontSize: 16,
+              fontSize: isMobile ? "clamp(14px, 3.5vw, 16px)" : 16,
               fontWeight: 600,
               boxShadow: "0 8px 24px rgba(239, 68, 68, 0.2)",
               animation: "slideInFromRight 0.5s ease-out, shake 0.5s ease-in-out",
+              textAlign: "center",
+              lineHeight: 1.6,
             }}
           >
             ⚠️ {validationMessage}
@@ -842,19 +898,21 @@ export default function Page() {
         {status && (
           <div
             style={{
-              marginBottom: 20,
-              padding: 20,
-              borderRadius: 16,
+              marginBottom: isMobile ? "clamp(16px, 4vw, 20px)" : 20,
+              padding: isMobile ? "clamp(16px, 4vw, 20px)" : 20,
+              borderRadius: isMobile ? "clamp(14px, 3vw, 18px)" : 16,
               border: status.type === "ok" ? "2px solid rgba(251, 191, 36, 0.5)" : "2px solid rgba(239, 68, 68, 0.5)",
               background: status.type === "ok"
                 ? "linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(234, 179, 8, 0.15))"
                 : "linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.1))",
-              fontSize: 16,
+              fontSize: isMobile ? "clamp(14px, 3.5vw, 16px)" : 16,
               fontWeight: 600,
               color: status.type === "ok" ? "#fbbf24" : "#fca5a5",
               boxShadow: status.type === "ok"
                 ? "0 8px 24px rgba(251, 191, 36, 0.3)"
                 : "0 8px 24px rgba(239, 68, 68, 0.2)",
+              textAlign: "center",
+              lineHeight: 1.6,
             }}
           >
             {status.msg}
@@ -881,10 +939,12 @@ export default function Page() {
               className="animate-border-glow"
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(clamp(100px, 25vw, 140px), 1fr))",
-                gap: "clamp(12px, 3vw, 20px)",
-                padding: "clamp(16px, 4vw, 24px)",
-                borderRadius: "clamp(16px, 4vw, 20px)",
+                gridTemplateColumns: isMobile 
+                  ? "repeat(3, 1fr)" 
+                  : "repeat(auto-fill, minmax(clamp(100px, 25vw, 140px), 1fr))",
+                gap: isMobile ? "clamp(10px, 2.5vw, 14px)" : "clamp(12px, 3vw, 20px)",
+                padding: isMobile ? "clamp(12px, 3vw, 16px)" : "clamp(16px, 4vw, 24px)",
+                borderRadius: isMobile ? "clamp(14px, 3vw, 18px)" : "clamp(16px, 4vw, 20px)",
                 background: "linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(15, 23, 42, 0.8))",
                 border: "2px solid rgba(59, 130, 246, 0.3)",
                 boxShadow: "0 12px 40px rgba(0, 0, 0, 0.3)",
@@ -904,6 +964,7 @@ export default function Page() {
                     isSelected={true}
                     onClick={() => togglePlayer(player.id)}
                     disabled={false}
+                    isMobile={isMobile}
                   />
                 </div>
               ))}
@@ -976,8 +1037,10 @@ export default function Page() {
                 className="animate-shimmer"
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(clamp(100px, 25vw, 140px), 1fr))",
-                  gap: "clamp(12px, 3vw, 20px)",
+                  gridTemplateColumns: isMobile 
+                    ? "repeat(3, 1fr)" 
+                    : "repeat(auto-fill, minmax(clamp(100px, 25vw, 140px), 1fr))",
+                  gap: isMobile ? "clamp(10px, 2.5vw, 14px)" : "clamp(12px, 3vw, 20px)",
                   position: "relative",
                   overflow: "hidden",
                 }}
@@ -997,6 +1060,7 @@ export default function Page() {
                         isSelected={isSelected}
                         onClick={() => togglePlayer(player.id)}
                         disabled={hasVoted || (!canAdd && !isSelected)}
+                        isMobile={isMobile}
                       />
                     </div>
                   );

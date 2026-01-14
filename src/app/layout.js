@@ -1,7 +1,7 @@
 export const metadata = {
   title: 'קבוצת השנה 2025 - ליגת העל הישראלית',
   description: 'בחר את קבוצת השנה שלך - הצבע עבור 11 השחקנים הטובים ביותר בליגת העל הישראלית',
-  viewport: 'width=device-width, initial-scale=1, maximum-scale=5',
+  viewport: 'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes',
 }
 
 export default function RootLayout({ children }) {
@@ -238,7 +238,16 @@ export default function RootLayout({ children }) {
           }
         `}} />
       </head>
-      <body style={{ margin: 0, padding: 0, overflowX: "hidden" }}>{children}</body>
+      <body style={{ 
+        margin: 0, 
+        padding: 0, 
+        overflowX: "hidden",
+        WebkitFontSmoothing: "antialiased",
+        MozOsxFontSmoothing: "grayscale",
+        touchAction: "manipulation", // Better touch handling
+      }}>
+        {children}
+      </body>
     </html>
   )
 }
