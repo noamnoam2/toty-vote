@@ -4,8 +4,11 @@ import React, { useMemo, useState, useEffect } from "react";
 import { PLAYERS, ALL_PLAYERS } from "../data/players";
 import { FORMATIONS, FORMATION_LIST } from "../data/formations";
 
-// ✅ Use Next.js API route as proxy to avoid CORS issues
-const APPS_SCRIPT_URL = "/api/vote";
+// ✅ Use Netlify Function as proxy to avoid CORS issues
+// Falls back to Next.js API route for local development
+const APPS_SCRIPT_URL = typeof window !== "undefined" && window.location.hostname !== "localhost"
+  ? "/.netlify/functions/vote"
+  : "/api/vote";
 
 function PlayerCard({ player, isSelected, onClick, disabled, isMobile = false }) {
   return (

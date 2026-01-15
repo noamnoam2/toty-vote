@@ -1,0 +1,13 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Next.js requires specific redirects for proper routing
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
