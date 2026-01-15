@@ -99,33 +99,35 @@ function doPost(e) {
 
 **הערה**: אם תשנה את הקוד ב-Apps Script, תצטרך ליצור deployment חדש (Deploy → Manage deployments → Edit → New version → Deploy)
 
-## פריסה ב-Vercel (חינם)
+## 🌐 פריסה לדומיין אמיתי בחינם
 
-למדריך מפורט, עיין ב-[DEPLOYMENT.md](./DEPLOYMENT.md)
+### ⚡ פריסה מהירה (5 דקות):
+ראה [QUICK_DEPLOY.md](./QUICK_DEPLOY.md)
 
-### קיצור דרך:
+### 📖 מדריך מפורט:
+ראה [PRODUCTION_DEPLOY.md](./PRODUCTION_DEPLOY.md)
 
-1. **העלה את הקוד ל-GitHub:**
+### 🚀 סיכום מהיר:
+
+1. **העלה ל-GitHub:**
 ```bash
 git init
 git add .
 git commit -m "TOTY vote"
 git branch -M main
-git remote add origin <your_repo_url>
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
 git push -u origin main
 ```
 
-2. **ב-[Vercel](https://vercel.com):**
-   - לחץ **Add New Project**
-   - בחר את הריפו שלך מ-GitHub
-   - הוסף Environment Variable:
-     - **Name**: `APPS_SCRIPT_URL`
-     - **Value**: ה-URL של Google Apps Script שלך
-   - לחץ **Deploy**
+2. **פרוס ב-[Vercel](https://vercel.com):**
+   - Sign Up עם GitHub
+   - Add New Project → בחר את ה-Repo
+   - **הוסף Environment Variable**: `APPS_SCRIPT_URL` = ה-URL של Apps Script
+   - Deploy
 
-3. **Vercel ייתן לך URL חינמי** כמו: `https://your-project.vercel.app`
+3. **קבל דומיין חינמי**: `https://your-project.vercel.app` ✅
 
-**הערה**: ה-URL של Apps Script נשמר כ-Environment Variable ולא נחשף ללקוח.
+**הכל חינמי!** - Vercel נותן דומיין, HTTPS, ופריסה אוטומטית.
 
 ## מבנה הפרויקט
 
