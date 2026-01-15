@@ -62,13 +62,17 @@ git commit -m "Initial commit - TOTY voting app"
 git branch -M main
 
 # הוסף את ה-remote (החלף YOUR_USERNAME ו-YOUR_REPO_NAME)
+# ⚠️ חשוב: זה ה-Repository URL מה-GitHub, לא ה-Apps Script URL!
 git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
 
 # העלה ל-GitHub
 git push -u origin main
 ```
 
-**הערה**: אם זה הפעם הראשונה, GitHub יבקש ממך להתחבר.
+**הערה**: 
+- אם זה הפעם הראשונה, GitHub יבקש ממך להתחבר
+- **Repository URL** נראה כך: `https://github.com/username/repo-name.git`
+- **זה לא** ה-Apps Script URL!
 
 ---
 
@@ -85,6 +89,8 @@ git push -u origin main
 
 1. ב-Vercel, לחץ **Add New Project**
 2. בחר את ה-Repository שיצרת ב-GitHub
+   - **חשוב**: זה ה-Repository URL מה-GitHub (למשל: `https://github.com/username/repo-name`)
+   - **לא** ה-Apps Script URL!
 3. לחץ **Import**
 
 ### ג. הגדרת Environment Variable
